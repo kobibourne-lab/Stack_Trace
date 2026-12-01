@@ -1,0 +1,274 @@
+# CA3 revision: Templates & STL. Generated and checked by compiling every program.
+
+TITLE: Templates & STL
+TOPIC: ca3
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+template <typename T>
+T bigger(T a, T b) { return a > b ? a : b; }
+int main() {
+    cout << bigger(3, 7) << " " << bigger(2.5, 1.5) << " " << bigger('a', 'z');
+}
+END
+ANSWERS: 7 2.5 z
+EXPLAIN: The template makes a version of bigger for each type it is used with: int, double and char. It returns the larger of the two each time.
+
+QUESTION: Short answer
+PROMPT: Does this compile? Why or why not?
+CODE:
+template <typename T>
+T bigger(T a, T b) { return a > b ? a : b; }
+int main() {
+    cout << bigger(3, 7.5);
+}
+END
+OPTION: yes, it prints 7.5
+OPTION: no: T can't be both an int and a double
+OPTION: no: templates can't be used with numbers
+OPTION: yes, it prints 7
+ANSWER: 2
+EXPLAIN: T must be one type, but 3 is an int and 7.5 is a double, so the compiler cannot decide what T is. Fix it with two type parameters (template <typename T, typename U>) or bigger<double>(3, 7.5).
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+template <typename T>
+class Box {
+    T value;
+public:
+    Box(T v) : value(v) {}
+    T get() { return value; }
+};
+int main() {
+    Box<int> a(5);
+    Box<string> b("hi");
+    cout << a.get() << b.get();
+}
+END
+ANSWERS: 5hi
+EXPLAIN: A class template needs the type in angle brackets when you create an object. a is a Box of int and b is a Box of string.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    vector<int> v;
+    v.push_back(4);
+    v.push_back(8);
+    v.push_back(15);
+    cout << v.size() << " " << v[1] << " " << v.at(2) << " " << v.back();
+}
+END
+ANSWERS: 3 8 15 15
+EXPLAIN: push_back adds to the end. size() is 3, v[1] is the second element (8), v.at(2) is the third (15), and back() is the last one (15).
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    vector<int> v = {5, 3, 9};
+    try {
+        cout << v.at(5);
+    } catch (out_of_range &e) {
+        cout << "caught";
+    }
+}
+END
+ANSWERS: caught
+EXPLAIN: at() checks the index and throws out_of_range when it is too big. v[5] would not check, and would be undefined behaviour.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    vector<int> v = {1, 2, 3, 2, 4, 2};
+    v.erase(remove(v.begin(), v.end(), 2), v.end());
+    for (int x : v) cout << x;
+}
+END
+ANSWERS: 134
+EXPLAIN: remove shuffles the values that are not 2 to the front, and returns the new end. erase then deletes the leftover tail. This erase-remove idiom takes out every 2.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+bool isOdd(int x) { return x % 2 == 1; }
+int main() {
+    vector<int> v = {1, 2, 3, 4, 5, 6, 7};
+    v.erase(remove_if(v.begin(), v.end(), isOdd), v.end());
+    cout << v.size();
+}
+END
+ANSWERS: 3
+EXPLAIN: remove_if takes out every element the predicate says true for. All the odd numbers go, leaving 2, 4 and 6.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+bool bigFirst(int a, int b) { return a > b; }
+int main() {
+    vector<int> v = {4, 9, 1, 7};
+    sort(v.begin(), v.end(), bigFirst);
+    for (int x : v) cout << x << " ";
+}
+END
+ANSWERS: 9 7 4 1
+EXPLAIN: sort uses a < b by default. The compare function bigFirst says a goes before b when a is bigger, so the result is in descending order.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    vector<int> v = {10, 20, 30, 40};
+    vector<int>::iterator it = v.begin();
+    it += 2;
+    cout << *it << " ";
+    ++it;
+    cout << *it << " " << (v.end() - v.begin());
+}
+END
+ANSWERS: 30 40 4
+EXPLAIN: begin() points at the first element. Moving it forward two places reaches 30, one more gives 40. end() - begin() is the number of elements.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: Which line is the bug?
+CODE:
+vector<int> v = {1, 2, 3, 4};
+for (auto it = v.begin(); it != v.end(); ++it) {
+    if (*it == 2)
+        v.erase(it);
+}
+END
+ANSWER: 4
+EXPLAIN: erase invalidates the iterator, but the loop keeps using it with ++it. Use it = v.erase(it) (and only ++it when you did not erase), or use the erase-remove idiom.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    list<int> l = {1, 2, 3};
+    l.push_front(0);
+    l.push_back(4);
+    l.pop_front();
+    cout << l.size() << " " << l.front() << " " << l.back() << " " << l.empty();
+}
+END
+ANSWERS: 4 1 4 0
+EXPLAIN: The list ends up as 1 2 3 4: push_front added a 0 and pop_front removed it again. empty() says whether it has nothing in it (0 means false), and is faster than size() == 0 on some containers.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    list<int> a = {1, 2, 3};
+    list<int> b = {7, 8};
+    a.splice(a.end(), b);
+    cout << a.size() << " " << b.size();
+}
+END
+ANSWERS: 5 0
+EXPLAIN: splice moves the elements of b onto the end of a without copying them, so b is left empty.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    map<string, int> m;
+    m["a"] = 1;
+    m["b"] = 2;
+    m["a"] = 5;
+    m.insert(make_pair("b", 99));
+    cout << m.size() << " " << m["a"] << " " << m["b"];
+}
+END
+ANSWERS: 2 5 2
+EXPLAIN: Keys are unique. Assigning m["a"] again replaces the value (5). insert does nothing if the key already exists, so b stays 2.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    map<string, int> m;
+    m["x"] = 1;
+    cout << m.size() << " ";
+    cout << m["y"] << " ";
+    cout << m.size();
+}
+END
+ANSWERS: 1 0 2
+EXPLAIN: Reading m["y"] with [] creates the key with a default value (0) when it is not there. So the map grew from 1 to 2 just by looking.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    map<string, int> m;
+    m["pear"] = 3;
+    m["apple"] = 5;
+    auto it = m.find("pear");
+    if (it != m.end()) cout << it->first << ":" << it->second << " ";
+    it = m.find("kiwi");
+    cout << (it == m.end());
+    m.erase("apple");
+    cout << " " << m.size();
+}
+END
+ANSWERS: pear:3 1 1
+EXPLAIN: find returns an iterator to the pair, with first the key and second the value. For a missing key it returns end(). erase removes a key, leaving one entry.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int main() {
+    map<int, string> m;
+    m[3] = "c"; m[1] = "a"; m[2] = "b";
+    for (auto p : m) cout << p.first << p.second << " ";
+}
+END
+ANSWERS: 1a 2b 3c
+EXPLAIN: A map keeps its keys sorted, so it goes through them in order of the key whatever order they were added in.
+
+QUESTION: Short answer
+PROMPT: Why does vector push_back sometimes feel slow?
+OPTION: it sorts the vector each time
+OPTION: when it is full it allocates a bigger block and copies everything across
+OPTION: it checks every element for duplicates
+OPTION: it always copies the whole vector
+ANSWER: 2
+EXPLAIN: A vector keeps spare room (its capacity). When size reaches capacity, push_back allocates a bigger block and moves the elements across. reserve() asks for the room up front.
+
+QUESTION: Short answer
+PROMPT: What is the difference between size() and capacity() on a vector?
+OPTION: they are always the same
+OPTION: size is the number of elements, capacity is how many fit before it must grow
+OPTION: capacity counts bytes, size counts elements
+OPTION: size is for lists, capacity is for vectors
+ANSWER: 2
+EXPLAIN: size() is how many elements are in it now. capacity() is how many it can hold before it has to allocate a bigger block. The exact capacity depends on the compiler.
+
+QUESTION: Short answer
+PROMPT: Which container keeps its keys in sorted order and has unique keys?
+OPTION: vector
+OPTION: list
+OPTION: map
+OPTION: stack
+ANSWER: 3
+EXPLAIN: map stores key-value pairs sorted by key, with each key once. unordered_map has unique keys too, but in no particular order.
+

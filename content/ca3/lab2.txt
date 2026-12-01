@@ -1,0 +1,260 @@
+# CA3 revision: Lab 2. Generated and checked by compiling every program.
+
+TITLE: Lab 2
+TOPIC: ca3
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+void swap_ints(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+int main() {
+    int x = 5, y = 10;
+    swap_ints(&x, &y);
+    cout << x << " " << y;
+}
+END
+ANSWERS: 10 5
+EXPLAIN: The function works on the addresses of x and y, so it really swaps them: x becomes 10 and y becomes 5.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+void bad_swap(int a, int b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+int main() {
+    int x = 5, y = 10;
+    bad_swap(x, y);
+    cout << x << " " << y;
+}
+END
+ANSWERS: 5 10
+EXPLAIN: The values are passed by value, so the function swaps its own copies. x and y in main are unchanged.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int find_max(int *arr, int size) {
+    int max = *arr;
+    for (int *p = arr + 1; p < arr + size; p++)
+        if (*p > max) max = *p;
+    return max;
+}
+int main() {
+    int arr[5] = {3, 9, 2, 8, 5};
+    cout << find_max(arr, 5);
+}
+END
+ANSWERS: 9
+EXPLAIN: It starts with the first element and walks a pointer along the array keeping the biggest value, which is 9.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does the array contain after this runs? (Type the five numbers.)
+CODE:
+void reverse_array(int *arr, int size) {
+    int *left = arr;
+    int *right = arr + size - 1;
+    while (left < right) {
+        int t = *left;
+        *left = *right;
+        *right = t;
+        left++;
+        right--;
+    }
+}
+int main() {
+    int arr[5] = {1, 2, 3, 4, 5};
+    reverse_array(arr, 5);
+    for (int i = 0; i < 5; i++) cout << *(arr + i) << " ";
+}
+END
+ANSWERS: 5 4 3 2 1
+EXPLAIN: Two pointers start at each end and swap, moving towards the middle until they meet. The middle element stays where it is.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int strlen_ptr(char *str) {
+    char *p = str;
+    while (*p != '\0') p++;
+    return p - str;
+}
+int main() {
+    char str[] = "Hello";
+    cout << strlen_ptr(str);
+}
+END
+ANSWERS: 5
+EXPLAIN: p walks to the null terminator. The distance p - str is the number of characters before it: 5. The terminator is not counted.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int count_vowels(char *str) {
+    int n = 0;
+    for (; *str != '\0'; str++) {
+        char c = tolower(*str);
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++;
+    }
+    return n;
+}
+int main() {
+    char str[] = "OpenAI";
+    cout << count_vowels(str);
+}
+END
+ANSWERS: 4
+EXPLAIN: The vowels in OpenAI are O, e, A and I, which is 4. (The lab sheet's example comment says 3, but it lists O, e and A and forgets the I.) The function lowercases each letter first so capitals count too.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+void copy_string(char *dest, char *src) {
+    while (*src != '\0') {
+        *dest = *src;
+        dest++;
+        src++;
+    }
+    *dest = '\0';
+}
+int main() {
+    char src[] = "Hello";
+    char dest[10];
+    copy_string(dest, src);
+    cout << dest;
+}
+END
+ANSWERS: Hello
+EXPLAIN: It copies one character at a time and then adds the null terminator, so dest holds the string Hello.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+void concat_strings(char *dest, char *src) {
+    while (*dest != '\0') dest++;
+    while (*src != '\0') {
+        *dest = *src;
+        dest++;
+        src++;
+    }
+    *dest = '\0';
+}
+int main() {
+    char dest[20] = "Hello, ";
+    char src[] = "World!";
+    concat_strings(dest, src);
+    cout << dest;
+}
+END
+ANSWERS: Hello, World!
+EXPLAIN: dest is moved to its null terminator first, then src is copied on from there, and a new terminator is added.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+int sum_array(int *arr, int size) {
+    int sum = 0;
+    for (int i = 0; i < size; i++)
+        sum += *(arr + i);
+    return sum;
+}
+int main() {
+    int arr[4] = {1, 2, 3, 4};
+    cout << sum_array(arr, 4);
+}
+END
+ANSWERS: 10
+EXPLAIN: *(arr + i) is the same as arr[i]. The lab bans arr[i] so you must use this pointer form. The sum is 10.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print? (Type negative, zero or positive.)
+CODE:
+int compare_strings(char *a, char *b) {
+    while (*a != '\0' && *a == *b) {
+        a++;
+        b++;
+    }
+    return *a - *b;
+}
+int main() {
+    char s1[] = "apple";
+    char s2[] = "banana";
+    int cmp = compare_strings(s1, s2);
+    if (cmp < 0) cout << "negative";
+    else if (cmp == 0) cout << "zero";
+    else cout << "positive";
+}
+END
+ANSWERS: negative | <0 | less
+EXPLAIN: The first letters differ: a (97) minus b (98) is -1, so the first string is smaller.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: This should count the characters in a string. Which line is the bug?
+CODE:
+int strlen_ptr(char *str) {
+    int length = 0;
+    while (str != '\0') {
+        length++;
+        str++;
+    }
+    return length;
+}
+END
+ANSWER: 3
+EXPLAIN: str != '\0' compares the pointer itself with the null character, not the character it points at. It should be *str != '\0'. As written it runs on past the end of the string.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: InsertAtBeginning on a doubly linked list. Which line is the bug?
+CODE:
+void InsertAtBeginning(int value) {
+    DoublyLinkedNode* node = new DoublyLinkedNode(value);
+    node->nextPointer = head;
+    head->prevPointer = node;
+    head = node;
+}
+END
+ANSWER: 4
+EXPLAIN: On an empty list head is nullptr, so head->prevPointer crashes. An empty list is a special case: only set head->prevPointer when head is not nullptr.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: InsertAtEnd on a doubly linked list. Which line is the bug?
+CODE:
+void InsertAtEnd(int value) {
+    DoublyLinkedNode* node = new DoublyLinkedNode(value);
+    DoublyLinkedNode* last = head;
+    while (last->nextPointer != nullptr) last = last->nextPointer;
+    last->nextPointer = node;
+    node->prevPointer = last;
+}
+END
+ANSWER: 4
+EXPLAIN: If the list is empty, head is nullptr and last->nextPointer crashes. An empty list is a special case: the new node should just become head.
+
+QUESTION: Short answer
+PROMPT: Which of these is NOT allowed in the Lab 2 functions?
+OPTION: *(arr + i)
+OPTION: arr[i]
+OPTION: p++ on a pointer
+OPTION: p - str
+ANSWER: 2
+EXPLAIN: The lab sheet says no array indexing (arr[i]) in any function: use pointer arithmetic only. *(arr + i) means the same thing and is allowed.
+

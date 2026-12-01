@@ -207,6 +207,8 @@ static bool question_ok(const Question &q)
     if (q.prompt.empty()) return false;
     if (q.kind == QuestionKind::Choice)
         return q.options.size() >= 2 && q.answer >= 1 && q.answer <= (int)q.options.size();
+    if (q.kind == QuestionKind::Type)
+        return !q.accepted.empty();
     return !q.code.empty() && q.answer >= 1 && q.answer <= (int)q.code.size();
 }
 
@@ -242,7 +244,8 @@ bool parse_quiz(const std::string &text, Quiz &quiz, std::string &error)
         if (found.empty()) continue;   // anything else needs a QUESTION first
         Question &q = found.back();
 
-        if (key == "KIND") q.kind = (value == "line") ? QuestionKind::Line : QuestionKind::Choice;
+        if (key == "KIND") q.kind = (value == "line") ? QuestionKind::Line : (value == "type") ? QuestionKind::Type : QuestionKind::Choice;
+        else if (key == "ANSWERS") q.accepted = split_fields(value, '|');
         else if (key == "PROMPT") add_text(q.prompt, value);
         else if (key == "CODE") inCode = true;
         else if (key == "OPTION") q.options.push_back(value);
@@ -251,7 +254,7 @@ bool parse_quiz(const std::string &text, Quiz &quiz, std::string &error)
     }
 
     for (const Question &q : found) {
-        if (question_ok(q)) quiz.questions.push_back(q);
+        if (question_ok(q)) { quiz.questions.push_back(q); quiz.questions.back().section = quiz.title; }
         else skipped++;
     }
 

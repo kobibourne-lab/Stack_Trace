@@ -23,8 +23,9 @@
 #include "bugdex.h"
 #include "farm.h"
 #include "dailyq.h"
+#include "ca3.h"
 
-enum class Screen { Title, Map, Lesson, Quiz, ExamPrep, Problem, Versus, Profile, Campaign, Boss, Room, Game, Watch, Daily, Outputle, Codex, Bugdex, Farm, DailyQ };
+enum class Screen { Title, Map, Lesson, Quiz, ExamPrep, Problem, Versus, Profile, Campaign, Boss, Room, Game, Watch, Daily, Outputle, Codex, Bugdex, Farm, DailyQ, CA3 };
 
 // A run of the code on another thread, so the window never freezes while it
 // compiles and runs. The screen draws progress.log as it fills up.
@@ -214,6 +215,17 @@ struct App {
     std::string toastBugId;
 
     Screen returnTo = Screen::Title;    // where Outputle, the Codex, the Bugdex and the farm go back to
+
+    // CA3 revision (screen_ca3.cpp)
+    std::vector<Question> ca3Pool;      // every question in content/ca3/
+    std::string ca3Error;               // what went wrong loading them ("" if nothing)
+    Ca3Session ca3;                     // the round being played
+    int ca3View = 0;                    // 0 menu, 1 a round, 2 results, 3 reviewing the answers
+    int ca3Review = 0;                  // the question shown while reviewing
+    std::string ca3Typed;               // what's been typed for the current question
+    double ca3Started = 0;              // GetTime() when the round began (the clock)
+    double ca3Took = 0;                 // seconds the finished round took
+    bool ca3NewBest = false;            // the mock exam just finished beat the best mark
 };
 
 // Moving between screens. open_lesson and open_quiz load the files for the
@@ -222,6 +234,7 @@ void open_map(App &app);
 void open_lesson(App &app);
 void open_quiz(App &app);
 void open_exam_prep(App &app);
+void open_ca3(App &app);         // the CA3 revision screen (loads content/ca3/ the first time)
 // Opens a problem on the problem screen. examMode starts the timer and hides hints.
 // daily: the daily question. It starts from the problem's starter code (never an old draft from
 // Exam prep), and keeps today's code in saves/daily/<date>/, so a new day starts clean.
@@ -244,6 +257,7 @@ void screen_map(App &app);
 void screen_lesson(App &app);
 void screen_quiz(App &app);
 void screen_exam(App &app);
+void screen_ca3(App &app);
 void screen_problem(App &app);
 void save_draft(App &app);           // saves the open problem's code (main.cpp calls it on quit too)
 void open_versus(App &app);

@@ -1,0 +1,305 @@
+# CA3 revision: Classes. Generated and checked by compiling every program.
+
+TITLE: Classes
+TOPIC: ca3
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point { public: double x, y; };
+void offsetPoint(Point p, double x, double y) {
+    p.x += x;
+    p.y += y;
+}
+int main() {
+    Point p;
+    p.x = 3.0;
+    p.y = 4.0;
+    offsetPoint(p, 1.0, 2.0);
+    cout << "(" << p.x << "," << p.y << ")";
+}
+END
+ANSWERS: (3,4) | (3.0,4.0)
+EXPLAIN: p is passed by value, so the function changes its own copy. The original is unchanged. (It prints 3 and 4, not 3.0 and 4.0.)
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point { public: double x, y; };
+void offsetPoint(Point &p, double x, double y) {
+    p.x += x;
+    p.y += y;
+}
+int main() {
+    Point p;
+    p.x = 3.0;
+    p.y = 4.0;
+    offsetPoint(p, 1.0, 2.0);
+    cout << "(" << p.x << "," << p.y << ")";
+}
+END
+ANSWERS: (4,6) | (4.0,6.0)
+EXPLAIN: This time p is passed by reference, so the changes reach the original: (4,6).
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point {
+public:
+    double x, y;
+    Point() { x = 0; y = 0; cout << "default "; }
+    Point(double nx, double ny) { x = nx; y = ny; cout << "two-param "; }
+};
+int main() {
+    Point p;
+    Point q(2.0, 3.0);
+}
+END
+ANSWERS: default two-param
+EXPLAIN: Each object runs a constructor when it is created, in order: p uses the default one, q uses the two-parameter one.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point {
+public:
+    double x, y;
+    Point(double nx, double ny) { x = nx; y = ny; }
+};
+class Vector {
+public:
+    Point start, end;
+    Vector() : start(1, 2), end(3, 4) {}
+};
+int main() {
+    Vector v;
+    Vector w = v;
+    w.start.x = 9;
+    cout << v.start.x << " " << w.start.x;
+}
+END
+ANSWERS: 1 9
+EXPLAIN: Assigning one instance to another copies all the fields, so w is a separate copy. Changing w.start.x does not touch v.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Student {
+public:
+    int id;
+    char *name;
+    Student() { id = 0; name = nullptr; }
+};
+int main() {
+    Student s1;
+    s1.id = 98;
+    char n[] = "foo";
+    s1.name = n;
+    Student s2 = s1;
+    s2.name[0] = 'b';
+    cout << s1.name;
+}
+END
+ANSWERS: boo
+EXPLAIN: The default copy copies the pointer, not the characters, so both students share the same text. Changing s2's name changes s1's. A custom copy constructor that duplicates the string (strdup) fixes it.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point {
+public:
+    double x, y;
+    Point() { x = 0; y = 0; }
+};
+int main() {
+    Point p;
+    Point *pPtr = &p;
+    pPtr->x = 10;
+    p.y = 20;
+    cout << p.x << " " << pPtr->y;
+}
+END
+ANSWERS: 10 20
+EXPLAIN: pPtr points at p, so pPtr->x and p.x are the same variable. Both writes go to p, and reading through either name shows them.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point {
+public:
+    double x, y;
+    Point() { x = 0; y = 0; }
+};
+int main() {
+    Point *p = new Point();
+    Point *pPtr = p;
+    pPtr->x = 10;
+    p->y = 20;
+    cout << p->x << " " << pPtr->y;
+    delete p;
+}
+END
+ANSWERS: 10 20
+EXPLAIN: p and pPtr both point at the same object on the heap, so a change through one shows in the other. new makes the instance, and delete frees it once.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Counter {
+public:
+    int n;
+    Counter() { n = 0; }
+    ~Counter() { cout << "bye" << n << " "; }
+};
+int main() {
+    Counter a;
+    a.n = 1;
+    {
+        Counter b;
+        b.n = 2;
+    }
+    cout << "end ";
+}
+END
+ANSWERS: bye2 end bye1
+EXPLAIN: b goes out of scope at the closing brace, so its destructor runs first (bye2). Then end is printed, and a's destructor runs last when main finishes.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Maths {
+public:
+    static int count;
+    static int next() { return ++count; }
+};
+int Maths::count = 0;
+int main() {
+    Maths::next();
+    Maths::next();
+    cout << Maths::next() << " " << Maths::count;
+}
+END
+ANSWERS: 3 3
+EXPLAIN: count is static, so there is only one copy shared by the whole class. Each call to next() adds one to it: 1, 2, then 3.
+
+QUESTION: Predict the output
+KIND: type
+PROMPT: What does this print?
+CODE:
+class Point {
+public:
+    int x;
+    Point() { x = 0; }
+    Point(int val) : x(val) {}
+    void Print() { cout << x; }
+};
+int main() {
+    Point points[4];
+    for (int i = 0; i < 4; i++) points[i].x = i * 2;
+    for (int i = 0; i < 4; i++) points[i].Print();
+}
+END
+ANSWERS: 0246
+EXPLAIN: An array of objects calls the default constructor for each slot. Then the loop sets x to 0, 2, 4 and 6, and Print writes them one after another.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: Which line stops this compiling?
+CODE:
+class Point {
+    double x, y;
+public:
+    Point(double nx, double ny) { x = nx; y = ny; }
+};
+int main() {
+    Point p(2.0, 3.0);
+    p.x = 5.0;
+}
+END
+ANSWER: 8
+EXPLAIN: In a class everything is private by default, and x is declared before public:, so it is private. Code outside the class (main) cannot write p.x. A struct would be public by default.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: Which line stops this compiling?
+CODE:
+class Maths {
+public:
+    int temp;
+    static float Mul(int a, int b) {
+        temp = 10;
+        return a * b;
+    }
+};
+int main() {
+    cout << Maths::Mul(2, 3);
+}
+END
+ANSWER: 5
+EXPLAIN: A static method belongs to the class, not to any one object, so it cannot use non-static members such as temp (there is no this).
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: Which line is the bug?
+CODE:
+class Point { public: double x, y; };
+int main() {
+    Point *p = new Point();
+    p->x = 1;
+    cout << p.x;
+    delete p;
+}
+END
+ANSWER: 5
+EXPLAIN: p is a pointer, so its members are reached with -> (p->x), not with a dot. p.x does not compile.
+
+QUESTION: Find the bug
+KIND: line
+PROMPT: Which line is the bug?
+CODE:
+class Point { public: int x = 0; };
+int main() {
+    Point *pts = new Point[30];
+    for (int i = 0; i < 30; i++) pts[i].x = i;
+    delete pts;
+}
+END
+ANSWER: 5
+EXPLAIN: Memory made with new[] must be freed with delete[]. Plain delete on an array is undefined behaviour.
+
+QUESTION: Short answer
+PROMPT: What is the difference between a class and a struct in C++?
+OPTION: structs cannot have methods
+OPTION: struct members are public by default, class members are private by default
+OPTION: classes can be copied, structs cannot
+OPTION: structs live on the stack and classes on the heap
+ANSWER: 2
+EXPLAIN: They are almost identical. The only default difference is access: a struct's members are public unless you say otherwise, and a class's are private.
+
+QUESTION: Short answer
+PROMPT: What does a copy constructor do?
+OPTION: makes a new object as a copy of an existing one
+OPTION: copies a file
+OPTION: runs when an object goes out of scope
+OPTION: converts one class to another
+ANSWER: 1
+EXPLAIN: A copy constructor is called when a new object is created from an existing one, e.g. Point r = q;. Write your own when the default field-by-field copy would share a pointer.
+
+QUESTION: Short answer
+PROMPT: When is a destructor called?
+OPTION: when the object is created
+OPTION: when the object goes out of scope or is deleted
+OPTION: when the program starts
+OPTION: only when you call it yourself
+ANSWER: 2
+EXPLAIN: A destructor runs automatically when an object goes out of scope, or when you delete it. It is where you free memory the object owns.
+

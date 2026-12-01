@@ -46,6 +46,7 @@
 #include "../farm.h"
 #include "../apptheme.h"
 #include "../dailyq.h"
+#include "../ca3.h"
 #include <chrono>
 #include <thread>
 
@@ -1861,6 +1862,105 @@ static void test_dailyq()
     CHECK(withQuest > 0);
 }
 
+// CA3 revision: the question files, typed answers, the mock exam and the best mark.
+static void test_ca3()
+{
+    std::vector<Question> pool;
+    std::string error;
+    if (!ca3_load("content/ca3", pool, error)) {
+        std::printf("  (run the tests from the project folder: %s)\n", error.c_str());
+        return;
+    }
+    CHECK(error.empty());   // every file in sections.txt loaded
+    std::vector<std::string> names = ca3_sections(pool);
+    CHECK(names.size() == 5);
+    CHECK(pool.size() >= 60);
+    int types = 0, bugs = 0, choices = 0;
+    for (const Question &q : pool) {
+        CHECK(!q.section.empty() && !q.explain.empty());
+        if (q.kind == QuestionKind::Type) { types++; CHECK(!q.accepted.empty() && !q.code.empty()); }
+        else if (q.kind == QuestionKind::Line) { bugs++; CHECK(q.answer >= 1 && q.answer <= (int)q.code.size()); }
+        else { choices++; CHECK(q.answer >= 1 && q.answer <= (int)q.options.size()); }
+    }
+    CHECK(types >= 30 && bugs >= 8 && choices >= 5);
+
+    // Marking typed answers: spaces, commas, braces and case don't matter
+    CHECK(ca3_normalise("{7, 5, 3}") == "753");
+    CHECK(ca3_normalise(" Hello, World! ") == "helloworld!");
+    Question mystery;
+    for (const Question &q : pool) if (q.prompt.find("data array contain") != std::string::npos) mystery = q;
+    CHECK(mystery.kind == QuestionKind::Type);
+    CHECK(ca3_is_correct(mystery, "7 5 3 9 1 3", 0));
+    CHECK(ca3_is_correct(mystery, "{7,5,3,9,1,3}", 0));
+    CHECK(!ca3_is_correct(mystery, "7 3 9 1 2 3", 0));   // the array before the call
+    CHECK(!ca3_is_correct(mystery, "", 0));
+    Question line = pool[0];
+    for (const Question &q : pool) if (q.kind == QuestionKind::Line) { line = q; break; }
+    CHECK(ca3_is_correct(line, "", line.answer) && !ca3_is_correct(line, "", line.answer + 1));
+    CHECK(ca3_answer_text(line) == "line " + std::to_string(line.answer));
+
+    // A mock exam: 15 questions, every section asked, the same for the same seed
+    Ca3Session s;
+    ca3_start(s, pool, Ca3Mode::Mock, 7);
+    CHECK((int)s.questions.size() == CA3_MOCK_QUESTIONS);
+    std::set<std::string> seen;
+    for (const Question &q : s.questions) seen.insert(q.section);
+    CHECK(seen.size() == names.size());
+    Ca3Session again;
+    ca3_start(again, pool, Ca3Mode::Mock, 7);
+    bool same = true;
+    for (size_t i = 0; i < s.questions.size(); i++) if (s.questions[i].prompt != again.questions[i].prompt) same = false;
+    CHECK(same);
+    Ca3Session other;
+    ca3_start(other, pool, Ca3Mode::Mock, 8);
+    bool differs = false;
+    for (size_t i = 0; i < s.questions.size(); i++) if (s.questions[i].prompt != other.questions[i].prompt) differs = true;
+    CHECK(differs);
+    std::set<std::string> prompts;   // no question twice in one exam
+    for (const Question &q : s.questions) { std::string key = q.prompt + q.explain; for (const std::string &c : q.code) key += c; prompts.insert(key); }
+    CHECK(prompts.size() == s.questions.size());
+
+    // Practice rounds: 10 of one kind
+    Ca3Session trace, bug;
+    ca3_start(trace, pool, Ca3Mode::Trace, 1);
+    ca3_start(bug, pool, Ca3Mode::Bugs, 1);
+    CHECK((int)trace.questions.size() == CA3_PRACTICE_QUESTIONS && (int)bug.questions.size() == CA3_PRACTICE_QUESTIONS);
+    for (const Question &q : trace.questions) CHECK(q.kind != QuestionKind::Line);
+    for (const Question &q : bug.questions) CHECK(q.kind == QuestionKind::Line);
+
+    // Playing a round: right, wrong, skipped, then the marks
+    CHECK(!ca3_finished(s) && ca3_current(s) == &s.questions[0]);
+    const Question &q0 = s.questions[0];
+    bool right0 = ca3_answer(s, q0.kind == QuestionKind::Type ? q0.accepted[0] : "", q0.answer);
+    CHECK(right0 && s.answered);
+    CHECK(!ca3_answer(s, "x", 1));   // already answered: nothing happens
+    ca3_next(s);
+    CHECK(s.index == 1 && !s.answered);
+    ca3_next(s);                     // can't move on without answering
+    CHECK(s.index == 1);
+    CHECK(ca3_skip(s) && s.answered && !s.answers[1].given && !s.answers[1].correct);
+    ca3_next(s);
+    CHECK(ca3_score(s) == 1);
+    while (!ca3_finished(s)) { ca3_skip(s); ca3_next(s); }
+    CHECK(ca3_score(s) == 1 && ca3_current(s) == nullptr);
+    int asked = 0;
+    for (auto &sec : ca3_by_section(s, names)) asked += sec.second.second;
+    CHECK(asked == CA3_MOCK_QUESTIONS);
+
+    // The best mock mark is kept, and saved
+    Progress p;
+    CHECK(ca3_record_mock(p, 9) && p.ca3Best == 9 && p.ca3Attempts == 1);
+    CHECK(!ca3_record_mock(p, 6) && p.ca3Best == 9 && p.ca3Attempts == 2);
+    CHECK(ca3_record_mock(p, 12) && p.ca3Best == 12);
+    std::string path = "test_progress.txt";
+    std::string saveError;
+    CHECK(progress_save(path, p, saveError));
+    Progress loaded;
+    CHECK(progress_load(path, loaded, saveError));
+    CHECK(loaded.ca3Best == 12 && loaded.ca3Attempts == 3);
+    std::remove(path.c_str());
+}
+
 int main()
 {
     run("topics.txt loading", test_topics);
@@ -1891,6 +1991,7 @@ int main()
     run("the Memory Farm: growing, wilting, harvest, drone", test_farm);
     run("app themes: unlocking, buying, switching, saving", test_app_themes);
     run("daily question: pool, pick, solve once, streak", test_dailyq);
+    run("CA3 revision: questions, typed answers, mock exam", test_ca3);
 
     std::printf("\n%d of %d tests passed\n", testsRun - testsFailed, testsRun);
     return testsFailed == 0 ? 0 : 1;

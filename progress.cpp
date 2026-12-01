@@ -15,6 +15,7 @@
 //          the chests opened as bits, then the counters)
 //   DAILYQ: 2026-11-20 | 1 | 252   (today's daily question: solved, and the seconds it took)
 //   DAILYQ_STATS: 5 | 2 | 3 | 2026-11-20   (days solved, streak, best streak, last day solved)
+//   CA3: 11 | 4   (CA3 revision: best mock exam mark, mock exams finished)
 //   OUTPUTLE: 2026-11-13 | 5,49 | 7,49   (today's Outputle guesses)
 //   OUTPUTLE_STATS: 4 | 3 | 2 | 2 | 2026-11-13 | 0 | 1 | 2 | 0 | 0 | 0
 //          (played, won, streak, best streak, last win, then wins in 1..6 tries)
@@ -103,6 +104,9 @@ bool progress_load(const std::string &path, Progress &p, std::string &error)
             s.streak = std::atoi(fields[1].c_str());
             s.best = std::atoi(fields[2].c_str());
             if (fields.size() >= 4) s.lastSolved = fields[3];
+        } else if (key == "CA3" && fields.size() >= 2) {
+            p.ca3Best = std::atoi(fields[0].c_str());
+            p.ca3Attempts = std::atoi(fields[1].c_str());
         } else if (key == "BUG" && fields.size() >= 2 && !fields[0].empty()) {
             BugRecord b;
             b.caught = std::atoi(fields[1].c_str());
@@ -193,6 +197,7 @@ bool progress_save(const std::string &path, const Progress &p, std::string &erro
         const DailyQStats &s = p.dailyqStats;
         f << "DAILYQ_STATS: " << s.solved << " | " << s.streak << " | " << s.best << " | " << s.lastSolved << "\n";
     }
+    if (p.ca3Attempts > 0) f << "CA3: " << p.ca3Best << " | " << p.ca3Attempts << "\n";
     for (const auto &b : p.bugs)
         f << "BUG: " << b.first << " | " << b.second.caught << " | " << b.second.date << " | " << b.second.how << "\n";
     for (const auto &b : p.bugFixes) f << "BUGFIX: " << b.first << " | " << b.second << "\n";
