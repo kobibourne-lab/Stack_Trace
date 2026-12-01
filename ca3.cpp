@@ -72,7 +72,7 @@ void ca3_start(Ca3Session &s, const std::vector<Question> &pool, Ca3Mode mode, u
     s.mode = mode;
     std::mt19937 rng(seed);
 
-    if (mode == Ca3Mode::Mock) {
+    if (mode == Ca3Mode::Mock || mode == Ca3Mode::Practice) {
         // One shuffled pile per section, dealt out a card at a time so every section is asked
         std::vector<std::string> names = ca3_sections(pool);
         std::vector<std::vector<const Question *>> piles(names.size());

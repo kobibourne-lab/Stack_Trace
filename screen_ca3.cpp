@@ -3,6 +3,7 @@
 // A menu with three ways to practise, then a round of questions:
 //   Mock exam      15 questions spread over Lab 1, Lab 2, Classes and Templates & STL.
 //                  No feedback until the end, like the real thing; then a mark out of 15.
+//   Practice exam  the same 15, but the answer is shown after each question.
 //   Trace it       10 "what does this print / contain" questions, with feedback each time.
 //   Find the bug   10 "click the wrong line" questions, with feedback each time.
 // Questions are typed answers, options, or a line to click (see ca3.h and content/ca3/).
@@ -238,20 +239,21 @@ static void draw_menu(App &app)
     }
 
     struct Card { const char *title, *line1, *line2; Ca3Mode mode; Color color; };
-    Card cards[3] = {
+    Card cards[4] = {
         { "Mock exam", "15 questions from every section.", "No feedback until the end, then a mark out of 15.", Ca3Mode::Mock, COL_PURPLE },
+        { "Practice exam", "15 questions from every section.", "You see the answer and why after each one.", Ca3Mode::Practice, COL_GREEN },
         { "Trace it", "10 questions: what does this print,", "or what is in the array afterwards?", Ca3Mode::Trace, COL_BLUE },
         { "Find the bug", "10 questions: click the line that's wrong,", "or that won't compile.", Ca3Mode::Bugs, COL_AMBER },
     };
-    for (int i = 0; i < 3; i++) {
-        Rectangle r = { x, y + i * 112.0f, 700, 98 };
+    for (int i = 0; i < 4; i++) {
+        Rectangle r = { x, y + i * 96.0f, 700, 86 };
         bool hover = CheckCollisionPointRec(GetMousePosition(), r);
         if (hover) ui_want_hand();
         ui_panel(r, hover ? COL_SURFACE_2 : COL_SURFACE, cards[i].color, hover ? 2.0f : 1.0f);
-        ui_text(cards[i].title, r.x + 24, r.y + 14, 26, cards[i].color, FontKind::UiBold);
-        ui_text(cards[i].line1, r.x + 24, r.y + 50, 15, COL_TEXT_SOFT, FontKind::Mono);
-        ui_text(cards[i].line2, r.x + 24, r.y + 70, 15, COL_TEXT_SOFT, FontKind::Mono);
-        ui_text(std::to_string(i + 1), r.x + r.width - 44, r.y + 30, 30, COL_MUTED, FontKind::MonoBold);
+        ui_text(cards[i].title, r.x + 24, r.y + 10, 26, cards[i].color, FontKind::UiBold);
+        ui_text(cards[i].line1, r.x + 24, r.y + 44, 15, COL_TEXT_SOFT, FontKind::Mono);
+        ui_text(cards[i].line2, r.x + 24, r.y + 63, 15, COL_TEXT_SOFT, FontKind::Mono);
+        ui_text(std::to_string(i + 1), r.x + r.width - 44, r.y + 26, 30, COL_MUTED, FontKind::MonoBold);
         if ((hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) || IsKeyPressed(KEY_ONE + i)) { begin_round(app, cards[i].mode); return; }
     }
 
@@ -290,7 +292,7 @@ static void draw_results(App &app)
     ui_text(std::to_string(score), x, y, 96, good ? COL_GREEN : COL_AMBER, FontKind::MonoBold);
     float bx = x + ui_text_width(std::to_string(score), 96, FontKind::MonoBold);
     ui_text(" / " + std::to_string(total), bx, y + 44, 44, COL_MUTED, FontKind::MonoBold);
-    const char *name = s.mode == Ca3Mode::Mock ? "Mock exam" : (s.mode == Ca3Mode::Trace ? "Trace it" : "Find the bug");
+    const char *name = s.mode == Ca3Mode::Mock ? "Mock exam" : s.mode == Ca3Mode::Practice ? "Practice exam" : (s.mode == Ca3Mode::Trace ? "Trace it" : "Find the bug");
     ui_text(name, x + 300, y + 4, 28, COL_TEXT, FontKind::UiBold);
     std::string line = score == total ? "Full marks!" : (good ? "Strong. Check the ones you missed." : "Keep going: review what you missed.");
     ui_text(line, x + 300, y + 44, 17, good ? COL_GREEN : COL_AMBER);
@@ -380,7 +382,7 @@ void screen_ca3(App &app)
         return;
     }
     switch (app.ca3View) {
-        case 0: draw_menu(app); ui_footer_hints({ "1 2 3 choose", "ESC Exam prep" }); break;
+        case 0: draw_menu(app); ui_footer_hints({ "1 2 3 4 choose", "ESC Exam prep" }); break;
         case 1: draw_round(app); ui_footer_hints({ "ENTER answer / continue", "1-4 choose", "ESC leave the round" }); break;
         case 2: draw_results(app); ui_footer_hints({ "V review", "R try again", "ENTER CA3 menu" }); break;
         default: draw_review(app); ui_footer_hints({ "LEFT RIGHT questions", "ESC results" }); break;

@@ -15,7 +15,7 @@
 
 struct Progress;
 
-enum class Ca3Mode { Trace, Bugs, Mock };
+enum class Ca3Mode { Trace, Bugs, Mock, Practice };   // Practice = the mock's mix, but with the answer shown after each question
 
 const int CA3_MOCK_QUESTIONS = 15;      // the real exam: 10 to 15 questions
 const int CA3_PRACTICE_QUESTIONS = 10;  // a Trace it or Find the bug round

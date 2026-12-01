@@ -333,6 +333,7 @@ Templates & STL.
 - **Mock exam**: 15 questions, three from each section, shuffled. No feedback
   until the end, then a mark out of 15, a bar per section and a "to revise" list.
   Your best mark and number of attempts are saved as `CA3` in `progress.txt`.
+- **Practice exam**: the same 15-question mix, but after each answer you see the right answer and why. It doesn't change your best mock mark.
 - **Trace it**: 10 questions, what does this print or what is in the array
   afterwards. You type the answer.
 - **Find the bug**: 10 questions, click the wrong line or say it won't compile.

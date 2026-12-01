@@ -1922,6 +1922,9 @@ static void test_ca3()
 
     // Practice rounds: 10 of one kind
     Ca3Session trace, bug;
+    Ca3Session prac;
+    ca3_start(prac, pool, Ca3Mode::Practice, 7);
+    CHECK(prac.questions.size() == (size_t)CA3_MOCK_QUESTIONS);
     ca3_start(trace, pool, Ca3Mode::Trace, 1);
     ca3_start(bug, pool, Ca3Mode::Bugs, 1);
     CHECK((int)trace.questions.size() == CA3_PRACTICE_QUESTIONS && (int)bug.questions.size() == CA3_PRACTICE_QUESTIONS);
