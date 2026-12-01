@@ -55,7 +55,8 @@ struct Lesson {
 
 enum class QuestionKind {
     Choice,  // pick one of the options
-    Line     // click the line of code that's the answer (spot the bug)
+    Line,    // click the line of code that's the answer (spot the bug)
+    Type     // type the answer (CA3 revision): checked against the accepted answers
 };
 
 struct Question {
@@ -65,6 +66,8 @@ struct Question {
     std::vector<std::string> code;     // may be empty
     std::vector<std::string> options;  // Choice questions only
     int answer = 0;                    // Choice: option number (1 = first). Line: line number (1 = first)
+    std::vector<std::string> accepted; // Type questions only: the answers that count (ANSWERS: a | b | c)
+    std::string section;               // which part of a revision set it came from (the file's TITLE)
     std::string explain;               // shown after answering
 };
 

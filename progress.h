@@ -91,6 +91,8 @@ struct Progress {
     OutputleStats outputleStats;                  // OUTPUTLE_STATS
     DailyQRecord dailyq;                          // DAILYQ: today's daily question
     DailyQStats dailyqStats;                      // DAILYQ_STATS
+    int ca3Best = 0;                              // CA3: best mock exam mark (out of 15)
+    int ca3Attempts = 0;                          // ...and how many mock exams were finished
     std::map<std::string, BugRecord> bugs;        // BUG: the Bugdex
     std::map<std::string, int> bugFixes;          // BUGFIX: a bug's quick fixes done, as bits
     std::map<std::string, std::string> harvested; // HARVEST: farm crop (topic) -> the day it was last harvested

@@ -91,6 +91,14 @@ void open_exam_prep(App &app)
     app.screen = Screen::ExamPrep;
 }
 
+void open_ca3(App &app)
+{
+    if (app.ca3Pool.empty()) ca3_load("content/ca3", app.ca3Pool, app.ca3Error);
+    app.ca3View = 0;
+    app.ca3Typed.clear();
+    app.screen = Screen::CA3;
+}
+
 void open_problem(App &app, int set, int problem, bool examMode, bool daily)
 {
     if (set < 0 || set >= (int)app.practice.size()) return;
@@ -321,6 +329,7 @@ int main()
             case Screen::Daily:    screen_daily(app); break;
             case Screen::Outputle: screen_outputle(app); break;
             case Screen::DailyQ:   screen_dailyq(app); break;
+            case Screen::CA3:      screen_ca3(app); break;
             case Screen::Codex:    screen_codex(app); break;
             case Screen::Bugdex:   screen_bugdex(app); break;
             case Screen::Farm:     screen_farm(app); break;

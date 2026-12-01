@@ -323,6 +323,26 @@ midnight, every 24 hours.
 The rules are in `dailyq.cpp` (no drawing, so it's tested) and the screen is
 `screen_dailyq.cpp`. It's saved in `progress.txt` as `DAILYQ` and `DAILYQ_STATS`.
 
+## The CA3 revision set
+
+CA3 is revision for the Exam 3 class exam (Wed 2 Dec): short answers, read the
+code, 10 to 15 questions. Open it from **Exam prep** with the **CA3** button or
+the **C** key. It covers Noel's own examples, Lab 1, Lab 2, Classes, and
+Templates & STL.
+
+- **Mock exam**: 15 questions, three from each section, shuffled. No feedback
+  until the end, then a mark out of 15, a bar per section and a "to revise" list.
+  Your best mark and number of attempts are saved as `CA3` in `progress.txt`.
+- **Trace it**: 10 questions, what does this print or what is in the array
+  afterwards. You type the answer.
+- **Find the bug**: 10 questions, click the wrong line or say it won't compile.
+
+Questions live in `content/ca3/` (listed in `sections.txt`, one file per
+section) in the normal quiz format, plus a new kind: `KIND: type` with
+`ANSWERS: a | b | c`. A typed answer counts if it matches any of those after
+lowercasing and dropping spaces, commas, braces and quotes. The rules are in
+`ca3.cpp` (no drawing, so it's tested) and the screen is `screen_ca3.cpp`.
+
 ## Tests
 
 `make test` runs `tests/test_core.cpp`, with no window:
@@ -381,6 +401,8 @@ The rules are in `dailyq.cpp` (no drawing, so it's tested) and the screen is
 | `screen_boss.cpp` | a boss fight: intro, the fight, and winning or losing |
 | `dailyq.cpp/.h` | the daily question: the pool, the daily pick, bytes and streak (no drawing) |
 | `screen_dailyq.cpp` | the daily question screen |
+| `ca3.cpp/.h` | CA3 revision: loading the questions, typed answers, the mock exam and its mark (no drawing) |
+| `screen_ca3.cpp` | the CA3 screens: menu, rounds, results and review |
 | `content/` | topics, lessons, quizzes, and Exam prep problems in `content/practice/` |
 | `fonts/` | IBM Plex Sans and JetBrains Mono, both under the SIL Open Font License (licences included) |
 | `tests/test_core.cpp` | the automatic tests |
